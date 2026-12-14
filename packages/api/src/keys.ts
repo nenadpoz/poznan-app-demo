@@ -14,6 +14,7 @@ export const keys = {
   jobReminders: (jobId: string) => ['job_reminders', jobId] as const,
   tasks: ['tasks'] as const,
   documents: ['documents'] as const,
+  documentFiles: (id = '') => ['document_files', id] as const,
   collections: ['collections'] as const,
   collectionFiles: (id = '') => ['collection_files', id] as const,
   transactions: (f: object = {}) => ['transactions', f] as const,
@@ -44,7 +45,7 @@ export const RELATED: Record<string, string[]> = {
   companies: ['companies', 'company_history', 'accounts', 'account_balances'],
   comments: ['comments', 'notifications'],
   // Dokument ima zadatak (podsetnik za istek); brisanje dokumenta briše i zadatak
-  documents: ['documents', 'tasks'],
+  documents: ['documents', 'document_files', 'tasks'],
   collections: ['collections', 'collection_files'],
 };
 

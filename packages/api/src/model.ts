@@ -105,11 +105,10 @@ export interface Settings { pausalLimit: number; pdvThreshold: number; warnPct: 
 export interface StorageUsage { dbBytes: number; storageBytes: number; files: number }
 export interface AuditEntry { id: number; userId: string | null; table: string; rowId: string | null; action: 'insert' | 'update' | 'delete'; old: unknown; new: unknown; at: string; clientAt: string | null }
 
-/** Dokument iz Dokumentacije: jedan fajl (PDF, PNG, JPG) u privatnom bucketu „documents“. */
-export interface DocumentItem extends Base {
-  name: string; description: string | null; expiresOn: string | null;
-  storagePath: string | null; fileName: string | null; contentType: string | null; sizeBytes: number | null; createdBy: string | null;
-}
+/** Dokument iz Dokumentacije; fajlovi su u `DocumentFile`. */
+export interface DocumentItem extends Base { name: string; description: string | null; expiresOn: string | null; createdBy: string | null }
+/** Fajl dokumenta (PDF, PNG, JPG) u privatnom bucketu „documents“; dokument može imati više fajlova. */
+export interface DocumentFile extends Base { documentId: string; name: string; storagePath: string; contentType: string; sizeBytes: number | null; createdBy: string | null }
 
 /** Kolekcija (folder) u Podešavanjima. */
 export interface Collection extends Base { name: string; description: string | null; createdBy: string | null }

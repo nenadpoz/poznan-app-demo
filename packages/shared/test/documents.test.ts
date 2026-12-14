@@ -62,3 +62,20 @@ describe('linkovi u kolekciji', () => {
     expect(linkTitle('https://www.youtube.com/watch?v=1')).toBe('youtube.com');
   });
 });
+
+describe('više fajlova po dokumentu', () => {
+  it('opis fajlova', async () => {
+    const { docFilesLabel } = await import('../src');
+    const pdf = { contentType: 'application/pdf' }, img = { contentType: 'image/jpeg' };
+    expect(docFilesLabel([])).toBe('Bez fajla');
+    expect(docFilesLabel([pdf])).toBe('PDF');
+    expect(docFilesLabel([img])).toBe('Slika');
+    expect(docFilesLabel([img, img])).toBe('2 slike');
+    expect(docFilesLabel([pdf, img, pdf])).toBe('2 PDF-a, 1 slika');
+  });
+  it('naziv se ne ponavlja', async () => {
+    const { uniqueFileName } = await import('../src');
+    expect(uniqueFileName('Slika.jpg', [])).toBe('Slika.jpg');
+    expect(uniqueFileName('Slika.jpg', ['Slika.jpg', 'Slika (2).jpg'])).toBe('Slika (3).jpg');
+  });
+});

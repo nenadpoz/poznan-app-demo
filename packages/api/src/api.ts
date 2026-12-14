@@ -7,7 +7,7 @@ import type {
 } from '@poznan/shared';
 import type { PaymentLine, PhotoTarget, VoiceContext, VoiceResult } from '@poznan/shared';
 import type {
-  Account, AccountBalance, StorageUsage, Collection, CollectionFile, DocumentItem, JobReminder, FxRateRow, Transfer, AuditEntry, Client, Comment, Company, CompanyHistoryItem, Job, Label, Notification, OwnerContribution, PendingItem, TxCategory, Profile, Settings, Photo, Supplier, Task, Transaction,
+  Account, AccountBalance, StorageUsage, Collection, CollectionFile, DocumentFile, DocumentItem, JobReminder, FxRateRow, Transfer, AuditEntry, Client, Comment, Company, CompanyHistoryItem, Job, Label, Notification, OwnerContribution, PendingItem, TxCategory, Profile, Settings, Photo, Supplier, Task, Transaction,
 } from './model';
 
 export interface ListOpts { includeDeleted?: boolean }
@@ -70,9 +70,13 @@ export interface PoznanApi {
     /** Meko brisanje reda i brisanje fajla iz bucketa. */
     removeFile(id: string): Promise<void>;
   };
-  /** Dokumentacija: podaci dokumenta, fajl (upload zamenjuje stari) i privremeni link za pregled ili preuzimanje. */
+  /** Dokumentacija: podaci dokumenta, njegovi fajlovi i privremeni link za pregled ili preuzimanje. */
   documents: Crud<DocumentItem, DocumentInput> & {
-    upload(id: string, file: { data: ArrayBuffer; contentType: string; fileName: string; size: number }): Promise<DocumentItem>;
+    /** Fajlovi dokumenta redom kako su dodati; bez id-ja svi (za listu). */
+    files(documentId?: string): Promise<DocumentFile[]>;
+    addFile(documentId: string, file: { data: ArrayBuffer; contentType: string; fileName: string; size: number }): Promise<DocumentFile>;
+    /** Meko brisanje reda i brisanje fajla iz bucketa. */
+    removeFile(id: string): Promise<void>;
     /** Potpisani link (1 sat); `download` = preuzimanje pod imenom fajla. */
     fileUrl(path: string, download?: string | null): Promise<string>;
   };

@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PoznanApi, Crud, ListOpts } from './api';
 import { voiceResultSchema } from '@poznan/shared';
 import { fromRow, linesToJson, toRow } from './mapping';
-import type { Collection, CollectionFile, DocumentItem, JobReminder, Account, AccountBalance, Client, Company, FxRateRow, Job, Label, Photo, Supplier, Task, Transaction, Transfer, OwnerContribution, TxCategory, Profile, Settings } from './model';
+import type { Collection, CollectionFile, DocumentFile, DocumentItem, JobReminder, Account, AccountBalance, Client, Company, FxRateRow, Job, Label, Photo, Supplier, Task, Transaction, Transfer, OwnerContribution, TxCategory, Profile, Settings } from './model';
 
 class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
@@ -199,19 +199,24 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
     },
     documents: {
       ...crud<DocumentItem, never>('documents', 'name'),
-      async upload(id, file) {
+      async files(documentId) {
+        let q = sb.from('document_files').select('*').is('deleted_at', null).order('created_at');
+        if (documentId) q = q.eq('document_id', documentId);
+        return check(await q).map(r => fromRow<DocumentFile>('document_files', r));
+      },
+      async addFile(documentId, file) {
         const ext = file.contentType === 'application/pdf' ? 'pdf' : file.contentType === 'image/png' ? 'png' : 'jpg';
-        const path = `${id}/${newId()}.${ext}`;
-        const old = await sb.from('documents').select('storage_path').eq('id', id).maybeSingle();
-        ok(old);
+        const path = `${documentId}/${newId()}.${ext}`;
         ok(await sb.storage.from('documents').upload(path, file.data, { contentType: file.contentType }));
-        const res = await sb.from('documents').update({ storage_path: path, file_name: file.fileName, content_type: file.contentType, size_bytes: file.size, client_at: now() })
-          .eq('id', id).select().single();
+        const res = await sb.from('document_files').insert({
+          document_id: documentId, name: file.fileName, storage_path: path, content_type: file.contentType, size_bytes: file.size, client_at: now(),
+        }).select().single();
         if (res.error) { await sb.storage.from('documents').remove([path]); ok(res); }
-        // Stari fajl se briše tek kad je novi upisan
-        const prev = (old.data as { storage_path: string | null } | null)?.storage_path;
-        if (prev && prev !== path) await sb.storage.from('documents').remove([prev]);
-        return fromRow<DocumentItem>('documents', check(res));
+        return fromRow<DocumentFile>('document_files', check(res));
+      },
+      async removeFile(id) {
+        const r = check(await sb.from('document_files').update({ deleted_at: now(), client_at: now() }).eq('id', id).select('storage_path').single()) as { storage_path: string };
+        await sb.storage.from('documents').remove([r.storage_path]);
       },
       async fileUrl(path, download) {
         const r = check(await sb.storage.from('documents').createSignedUrl(path, 3600, download ? { download } : undefined));

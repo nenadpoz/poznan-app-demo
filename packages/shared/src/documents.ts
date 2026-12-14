@@ -1,12 +1,16 @@
 /**
- * Dokumentacija (zahtev 21. nov 2026.): dokument sa jednim fajlom (PDF, PNG, JPG), datumom isteka, opisom i komentarima.
+ * Dokumentacija (zahtev 21. nov 2026.): dokument sa jednim ili više fajlova (PDF, PNG, JPG), datumom isteka, opisom i komentarima.
  * Podsetnik za istek je zadatak vezan za dokument: rok je dan isteka, zadužena osoba se bira, a podrazumevani
  * podsetnik je mesec dana pre isteka (u 08:00). Dodatni podsetnici se dodaju kao kod zadatka.
  */
+import { plural } from './format';
+
 export const DOC_TYPES = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg' } as const;
 export type DocContentType = keyof typeof DOC_TYPES;
 /** Najveći fajl dokumenta (20 MB). */
 export const MAX_DOC_BYTES = 20 * 1024 * 1024;
+/** Najviše fajlova u jednom dokumentu (npr. više strana ili slika istog papira). */
+export const MAX_DOC_FILES = 20;
 /** Koliko dana pre isteka dokument je „uskoro ističe“ (kao podrazumevani podsetnik). */
 export const DOC_SOON_DAYS = 30;
 
@@ -81,3 +85,20 @@ export function normalizeUrl(input: string | null | undefined): string | null {
 
 /** Naziv linka za prikaz kad nije upisan: domen („youtube.com“). */
 export const linkTitle = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0] || url;
+
+/** Opis fajlova dokumenta za listu: „Bez fajla“, „PDF“, „3 slike“, „2 PDF-a, 1 slika“. */
+export function docFilesLabel(files: { contentType: string | null }[]): string {
+  const pdf = files.filter(f => isPdf(f.contentType)).length, img = files.length - pdf;
+  if (!files.length) return 'Bez fajla';
+  if (files.length === 1) return pdf ? 'PDF' : 'Slika';
+  return [pdf ? plural(pdf, 'PDF', 'PDF-a', 'PDF-ova') : '', img ? plural(img, 'slika', 'slike', 'slika') : ''].filter(Boolean).join(', ');
+}
+
+/** Naziv koji se ne ponavlja u dokumentu: „Slika.jpg“, „Slika (2).jpg“… */
+export function uniqueFileName(name: string, taken: string[]): string {
+  if (!taken.includes(name)) return name;
+  const ext = name.match(/\.[^.]+$/)?.[0] ?? '', base = ext ? name.slice(0, -ext.length) : name;
+  let n = 2;
+  while (taken.includes(`${base} (${n})${ext}`)) n++;
+  return `${base} (${n})${ext}`;
+}
