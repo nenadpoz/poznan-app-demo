@@ -112,6 +112,28 @@ export function exchangeSuggest(amount: number, from: Currency, to: Currency, ra
 }
 
 /**
+ * Kurs zamene (zahtev 18. dec 2026.): upisuje se kao „1 EUR = 117,5 RSD“. Osnova je strana valuta (EUR ili USD);
+ * kod zamene evra u dolare osnova je valuta koja se daje („1 EUR = 1,12 USD“).
+ */
+export function exchangePair(from: Currency, to: Currency): { base: Currency; quote: Currency } {
+  if (from === 'RSD') return { base: to, quote: 'RSD' };
+  return { base: from, quote: to };
+}
+
+/** Primljeni iznos po upisanom kursu (zaokružen u primljenoj valuti: dinari na ceo broj, ostalo na 2 decimale). */
+export function exchangeByRate(amount: number, from: Currency, to: Currency, rate: number): number {
+  if (!(amount > 0 && rate > 0) || from === to) return 0;
+  return roundIn(exchangePair(from, to).base === from ? amount * rate : amount / rate, to);
+}
+
+/** Stvarni kurs zamene iz datog i primljenog iznosa (4 decimale), u obliku iz `exchangePair`. */
+export function exchangeRateOf(amount: number, received: number, from: Currency, to: Currency): number {
+  if (!(amount > 0 && received > 0) || from === to) return 0;
+  const r = exchangePair(from, to).base === from ? received / amount : amount / received;
+  return Math.round(r * 10_000) / 10_000;
+}
+
+/**
  * Iznos unosa u valuti prikaza: ako je unet u toj valuti, tačno kako je unet (17.400 EUR ostaje 17.400 EUR);
  * inače dinari tog dana po današnjem kursu prikaza.
  */

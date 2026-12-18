@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  exchangeSuggest, mergeParts, overdrawn, payStatus, restIn, shownAmount, splitExpense, sumWallets, transferProblem, transferSchema,
+  exchangeByRate, exchangePair, exchangeRateOf, exchangeSuggest, mergeParts, overdrawn, payStatus, restIn, shownAmount, splitExpense, sumWallets, transferProblem, transferSchema,
   wallet, walletCurrencies, walletOf, walletRsd, walletWithout, type RateFn,
 } from '../src';
 
@@ -82,6 +82,24 @@ describe('prenos i zamena valute', () => {
   it('predlog po srednjem kursu', () => {
     expect(exchangeSuggest(100_000, 'RSD', 'EUR', rate)).toBe(850.11);
     expect(exchangeSuggest(100, 'EUR', 'RSD', rate)).toBe(11_763);
+  });
+  it('kurs zamene: osnova je strana valuta', () => {
+    expect(exchangePair('EUR', 'RSD')).toEqual({ base: 'EUR', quote: 'RSD' });
+    expect(exchangePair('RSD', 'USD')).toEqual({ base: 'USD', quote: 'RSD' });
+    expect(exchangePair('EUR', 'USD')).toEqual({ base: 'EUR', quote: 'USD' });
+  });
+  it('primljeno po upisanom kursu', () => {
+    expect(exchangeByRate(17_400, 'EUR', 'RSD', 117.5)).toBe(2_044_500);
+    expect(exchangeByRate(100_000, 'RSD', 'EUR', 117.5)).toBe(851.06);
+    expect(exchangeByRate(100, 'EUR', 'USD', 1.12)).toBe(112);
+    expect(exchangeByRate(100, 'EUR', 'RSD', 0)).toBe(0);
+    expect(exchangeByRate(100, 'EUR', 'EUR', 1)).toBe(0);
+  });
+  it('kurs iz datog i primljenog', () => {
+    expect(exchangeRateOf(17_400, 2_045_000, 'EUR', 'RSD')).toBe(117.5287);
+    expect(exchangeRateOf(100_000, 851.06, 'RSD', 'EUR')).toBe(117.5005);
+    expect(exchangeRateOf(100, 112, 'EUR', 'USD')).toBe(1.12);
+    expect(exchangeRateOf(0, 5, 'EUR', 'RSD')).toBe(0);
   });
   it('šema: zamena traži primljeni iznos', () => {
     const base = { fromAccountId: '11111111-1111-4111-8111-111111111111', amountOriginal: 100, currency: 'EUR' as const, date: '2026-11-12' };
