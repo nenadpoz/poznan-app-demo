@@ -156,6 +156,12 @@ export function useCreateTransfer() {
   return useMutation({ mutationFn: (v: TransferInput) => a.transfers.create(v), onSuccess: () => refresh('transfers') });
 }
 
+/** Izmena prenosa ili zamene valute (kurs, primljeni iznos i stanja računa baza preračunava sama). */
+export function useUpdateTransfer() {
+  const a = useApi(), refresh = useRefresh();
+  return useMutation({ mutationFn: (v: { id: string; patch: Partial<TransferInput> }) => a.transfers.update(v.id, v.patch), onSuccess: () => refresh('transfers') });
+}
+
 export function useSetOpeningBalance() {
   const a = useApi(), refresh = useRefresh();
   return useMutation({ mutationFn: (v: { accountId: string; opening: { RSD: number; EUR: number; USD: number }; date: string | null }) => a.accounts.setOpening(v.accountId, v.opening, v.date), onSuccess: () => refresh('accounts') });
