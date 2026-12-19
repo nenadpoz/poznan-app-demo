@@ -14,7 +14,7 @@ Opšta pravila:
 ## 1. Korisnici i nalozi
 - Prva prijava: korisnik postavlja lozinku (dva polja, najmanje 8 karaktera).
 - Zaboravljena lozinka: kod za reset na email (u aplikaciji se upisuju kod i nova lozinka, pa je korisnik prijavljen). Svaki admin može da resetuje lozinku drugom; drugi tada postavlja novu pri sledećoj prijavi.
-- Automatska odjava posle nekorišćenja: kad je od poslednjeg korišćenja počeo novi dan (i prošlo bar 30 minuta) ili posle 24 sata. Ponovna prijava lozinkom ili biometrijom (otisak prsta, lice), ako je uključena na tom telefonu.
+- Automatska odjava posle nekorišćenja: kad je od poslednjeg korišćenja počeo novi dan (i prošlo bar 30 minuta) ili posle 24 sata. Ponovna prijava lozinkom ili biometrijom (otisak prsta, lice), ako je uključena na tom telefonu. Ako je aplikacija otvorena dodirom na obaveštenje, stavka se otvara odmah posle prijave.
 - Promena lozinke traži trenutnu lozinku. Postavljanje, promena i reset idu u logove (bez same lozinke).
 - Lično po nalogu: tema, boje traka limita, podešavanja obaveštenja, email za obaveštenja.
 
@@ -208,6 +208,7 @@ Zahtev vlasnika od 2. nov 2026. Urađeno u core-u (v0.2.0), mobilnoj aplikaciji 
 
 **Valuta EUR / USD / RSD**
 - Prikaz je podrazumevano u **evrima**. Dugme valute u zaglavlju otvara meni: **RSD, EUR, USD**, uz današnji kurs za EUR i USD; izbor preračunava ceo prikaz (stanja, zbirove, listu prometa). Izbor se pamti po nalogu.
+- **Promet uvek kreće u dinarima** (zahtev 19. dec 2026.): svaki dolazak na Promet prikazuje RSD, bez obzira na izbor na ostalim stranama. Na Prometu se valuta može promeniti, ali taj izbor važi samo dok si na Prometu i ne menja ostale strane.
 - Kurs je **srednji kurs NBS za taj dan** (preuzima se automatski jednom dnevno; ako za danas još nema kursa, koristi se poslednji objavljeni).
 - Pri unosu prihoda ili troška bira se valuta iznosa (dinari, evri ili dolari); isto važi za prenos i ulog vlasnika. Čuva se originalni iznos i valuta, plus kurs tog dana, da se stari iznosi ne menjaju kad se kurs promeni.
 - **Iznosi se prikazuju bez decimala** i u evrima i dolarima (zahtev 22. nov 2026.): `1.235 EUR`, `1.234.567 RSD`. Unos i dalje prima decimale, a u bazi ostaju tačni iznosi.
