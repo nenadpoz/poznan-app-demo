@@ -30,6 +30,8 @@ export const keys = {
   profile: ['profiles', 'me'] as const,
   profiles: ['profiles'] as const,
   audit: (o: object = {}) => ['audit_log', o] as const,
+  invoices: ['invoices'] as const,
+  invoice: (no: string) => ['invoices', no] as const,
 };
 
 /** Koje tabele treba osvežiti kad se promeni data tabela (npr. završen posao upisuje promet). */
@@ -47,6 +49,8 @@ export const RELATED: Record<string, string[]> = {
   // Dokument ima zadatak (podsetnik za istek); brisanje dokumenta briše i zadatak
   documents: ['documents', 'document_files', 'tasks'],
   collections: ['collections', 'collection_files'],
+  // Izdata faktura upisuje broj na stavku posla ili prihod
+  invoices: ['invoices', 'job_pending_items', 'transactions'],
 };
 
 export const tablesToRefresh = (table: string) => [...new Set([table, ...(RELATED[table] ?? []), 'audit_log'])];

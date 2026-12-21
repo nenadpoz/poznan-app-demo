@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PoznanApi, Crud, ListOpts } from './api';
 import { voiceResultSchema } from '@poznan/shared';
 import { fromRow, linesToJson, toRow } from './mapping';
-import type { Collection, CollectionFile, DocumentFile, DocumentItem, JobReminder, Account, AccountBalance, Client, Company, FxRateRow, Job, Label, Photo, Supplier, Task, Transaction, Transfer, OwnerContribution, TxCategory, Profile, Settings } from './model';
+import type { Collection, Invoice, CollectionFile, DocumentFile, DocumentItem, JobReminder, Account, AccountBalance, Client, Company, FxRateRow, Job, Label, Photo, Supplier, Task, Transaction, Transfer, OwnerContribution, TxCategory, Profile, Settings } from './model';
 
 class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
@@ -284,6 +284,18 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
     },
     invoices: {
       async assign(kind, id) { return (await rpc('assign_invoice_no', { p_kind: kind, p_id: id })) as string; },
+      async issue(kind, id, o) {
+        const r = await rpc('issue_invoice', { p_kind: kind, p_id: id, p_service_date: o.serviceDate, p_due_date: o.dueDate, p_place: o.place });
+        return fromRow<Invoice>('invoices', r as Record<string, unknown>);
+      },
+      async byNo(no) {
+        const res = await sb.from('invoices').select('*').eq('invoice_no', no).is('deleted_at', null).maybeSingle();
+        ok(res);
+        return res.data ? fromRow<Invoice>('invoices', res.data) : null;
+      },
+      async list() {
+        return check(await sb.from('invoices').select('*').is('deleted_at', null).order('issue_date', { ascending: false })).map(r => fromRow<Invoice>('invoices', r));
+      },
     },
     comments: {
       async list(target, targetId) {

@@ -7,7 +7,7 @@ import type {
 } from '@poznan/shared';
 import type { PaymentLine, PhotoTarget, VoiceContext, VoiceResult } from '@poznan/shared';
 import type {
-  Account, AccountBalance, StorageUsage, Collection, CollectionFile, DocumentFile, DocumentItem, JobReminder, FxRateRow, Transfer, AuditEntry, Client, Comment, Company, CompanyHistoryItem, Job, Label, Notification, OwnerContribution, PendingItem, TxCategory, Profile, Settings, Photo, Supplier, Task, Transaction,
+  Account, AccountBalance, StorageUsage, Collection, CollectionFile, DocumentFile, DocumentItem, JobReminder, FxRateRow, Transfer, AuditEntry, Client, Comment, Company, CompanyHistoryItem, Invoice, Job, Label, Notification, OwnerContribution, PendingItem, TxCategory, Profile, Settings, Photo, Supplier, Task, Transaction,
 } from './model';
 
 export interface ListOpts { includeDeleted?: boolean }
@@ -98,7 +98,13 @@ export interface PoznanApi {
   transfers: Omit<Crud<Transfer, TransferInput>, 'list'> & { list(f?: { from?: string; to?: string; accountId?: string }): Promise<Transfer[]> };
   /** Srednji kurs NBS (1 EUR = x RSD). */
   fx: { latest(): Promise<FxRateRow | null>; forDate(date: string): Promise<FxRateRow | null> };
-  invoices: { assign(kind: 'transaction' | 'pending', id: string): Promise<string> };
+  invoices: {
+    assign(kind: 'transaction' | 'pending', id: string): Promise<string>;
+    /** Izdaje fakturu (ili ponovo, sa istim brojem i datumom izdavanja) za prihod ili očekivanu stavku posla. */
+    issue(kind: 'transaction' | 'pending', id: string, o: { serviceDate: string; dueDate: string | null; place: string | null }): Promise<Invoice>;
+    byNo(invoiceNo: string): Promise<Invoice | null>;
+    list(): Promise<Invoice[]>;
+  };
   /** Slike: dodavanje (jedna po pozivu) i uklanjanje. Mobile šalje već smanjenu sliku (JPEG). */
   photos: {
     list(target: PhotoTarget, targetId: string): Promise<Photo[]>;

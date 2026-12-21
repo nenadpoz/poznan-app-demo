@@ -13,6 +13,8 @@ interface Base {
 export interface Company extends Base {
   name: string; legalName: string | null; shortName: string | null; form: BusinessForm; phase: CompanyPhase; address: string | null; pib: string | null; mb: string | null;
   activity: string | null; founded: string | null; monthlyFee: number | null; notes: string | null; icon: CompanyIcon; logoPath: string | null;
+  /** Tekući račun za fakturu. */
+  bankAccount: string | null;
 }
 export interface CompanyHistoryItem extends Base {
   companyId: string; kind: HistoryKind; fromValue: string | null; toValue: string | null;
@@ -102,6 +104,16 @@ export interface Notification {
 export interface Profile { userId: string; slug: UserId; name: string; theme: 'light' | 'dark' | 'system'; barColors: Record<string, number>; notif: NotificationPrefs; currency: Currency; /** Dugme glasovne komande na ekranu (lično, podrazumevano da). */ voiceButton: boolean }
 export interface Settings { pausalLimit: number; pdvThreshold: number; warnPct: number; critPct: number; backupEveryDays: number; /** Granice plana (MB) za traku zauzeća. */ dbLimitMb: number; storageLimitMb: number }
 /** Trenutno zauzeće: veličina baze i zbir fajlova u skladištu (bajtovi). */
+/** Strana na fakturi, kako je bila u trenutku izdavanja. */
+export interface InvoiceParty {
+  name: string; legal_name?: string | null; kind?: string | null; address: string | null; city?: string | null; pib: string | null; mb: string | null;
+  activity?: string | null; bank_account?: string | null; form?: string;
+}
+/** Izdata faktura (snimak podataka izdavaoca i kupca); `amount` je ukupno za plaćanje u RSD. */
+export interface Invoice extends Base {
+  invoiceNo: string; companyId: string; clientId: string | null; jobId: string | null; issueDate: string; serviceDate: string; dueDate: string | null;
+  place: string | null; description: string; amount: number; seller: InvoiceParty; buyer: InvoiceParty; createdBy: string | null;
+}
 export interface StorageUsage { dbBytes: number; storageBytes: number; files: number }
 export interface AuditEntry { id: number; userId: string | null; table: string; rowId: string | null; action: 'insert' | 'update' | 'delete'; old: unknown; new: unknown; at: string; clientAt: string | null }
 

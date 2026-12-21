@@ -176,3 +176,19 @@ export function useSetCurrency() {
     onSettled: () => qc.invalidateQueries({ queryKey: keys.profile }),
   });
 }
+
+/** Faktura po broju (snimak iz trenutka izdavanja); null dok nije izdata. */
+export const useInvoice = (invoiceNo: string | null | undefined) => {
+  const a = useApi();
+  return useQuery({ queryKey: keys.invoice(invoiceNo ?? ''), queryFn: () => a.invoices.byNo(invoiceNo!), enabled: !!invoiceNo });
+};
+export const useInvoices = () => { const a = useApi(); return useQuery({ queryKey: keys.invoices, queryFn: () => a.invoices.list() }); };
+/** Izdavanje fakture: dodeljuje broj (prvi put) i pamti snimak; osvežava stavke posla i promet. */
+export function useIssueInvoice() {
+  const a = useApi(), refresh = useRefresh();
+  return useMutation({
+    mutationFn: (v: { kind: 'transaction' | 'pending'; id: string; serviceDate: string; dueDate: string | null; place: string | null }) =>
+      a.invoices.issue(v.kind, v.id, { serviceDate: v.serviceDate, dueDate: v.dueDate, place: v.place }),
+    onSuccess: () => refresh('invoices'),
+  });
+}

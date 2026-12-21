@@ -27,6 +27,8 @@ export const companySchema = z.object({
   mb: optText(8).refine(v => !v || /^\d{8}$/.test(v), 'Matični broj ima 8 cifara'),
   activity: optText(120),
   address: optText(160),
+  /** Tekući račun (ide na fakturu), npr. 160-0000000123456-78. */
+  bankAccount: optText(40),
   icon: z.enum(keys(COMPANY_ICONS)).default('building'),
   logoPath: optText(300),
 });

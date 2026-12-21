@@ -137,7 +137,11 @@ Tri kartice, tim redom:
 ### Faktura
 - Pravi se **samo dok posao čeka uplatu**, za svaku stavku preko firme (klijent fizičko ili pravno lice); za keš nikad.
 - Sadržaj: izdavalac (naziv, adresa, PIB, MB, delatnost), kupac (naziv, adresa, PIB i MB; za fizičko lice „Fizičko lice“), broj po firmi i godini (npr. `DR-2026-001`), datum prometa i izdavanja, mesto, stavka, ukupno, za paušal napomena da obveznik nije u sistemu PDV-a.
-- Broj se dodeljuje pri prvom preuzimanju i ne menja se. Otvara se za štampu ili čuvanje kao PDF. U pravoj aplikaciji: PDF iz Edge Function-a, kasnije slanje na SEF.
+- Broj se dodeljuje pri izdavanju i ne menja se. Kasnije slanje na SEF.
+- **U aplikaciji** (od 21. dec 2026.): na kartici posla koji čeka uplatu, za svaku stavku preko firme dugme **Faktura** (posle izdavanja „Faktura DR-2026-001“); posle naplate dugme ostaje kod naplaćenih stavki, a na detaljima prihoda red „Faktura“ otvara istu fakturu. Ekran fakture: datum prometa, rok plaćanja (podrazumevano 8 dana) i mesto izdavanja (iz adrese firme), **Izdaj fakturu** (potvrda), zatim **Otvori PDF**, **Podeli**, **Štampaj**. PDF pravi telefon (expo-print).
+- Faktura pamti podatke izdavaoca i kupca iz trenutka izdavanja (tabela `invoices`, RPC `issue_invoice`), pa se kasnije otvara ista. **Izdaj ponovo** upisuje trenutni iznos i podatke (npr. posle „Izmeni iznose“), uz isti broj i datum izdavanja; ekran upozorava kad se iznos stavke razlikuje od iznosa na fakturi.
+- Firma ima **Tekući račun** (u izmeni firme); ekran fakture upozorava kad firmi fale adresa, PIB ili tekući račun.
+- PDV: preduzetnik u PDV-u i DOO dele ukupan iznos na osnovicu i PDV 20%; paušal i preduzetnik van PDV-a imaju napomenu da obveznik nije u sistemu PDV-a (`invoiceTotals` u `@poznan/shared`).
 
 ### Podsetnik za uplatu
 - Posao u statusu Čeka uplatu može imati podsetnike: datum, vreme, kome (**Samo meni** ili **Oba korisnika**), napomena.
