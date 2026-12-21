@@ -62,6 +62,8 @@ export const useLabels = () => { const a = useApi(); return useQuery({ queryKey:
 export const useJobs = () => { const a = useApi(); return useQuery({ queryKey: keys.jobs, queryFn: () => a.jobs.list() }); };
 export const useJob = (id: string) => { const a = useApi(); return useQuery({ queryKey: keys.job(id), queryFn: () => a.jobs.get(id) }); };
 export const useJobReminders = (jobId: string) => { const a = useApi(); return useQuery({ queryKey: keys.jobReminders(jobId), queryFn: () => a.jobs.reminders(jobId) }); };
+/** Sve očekivane stavke, za „Ko nam duguje“. */
+export const usePendingAll = () => { const a = useApi(); return useQuery({ queryKey: ['job_pending_items', 'all'], queryFn: () => a.jobs.pendingAll() }); };
 export const usePending = (jobId: string) => { const a = useApi(); return useQuery({ queryKey: keys.pending(jobId), queryFn: () => a.jobs.pending(jobId) }); };
 export const useCollections = () => { const a = useApi(); return useQuery({ queryKey: keys.collections, queryFn: () => a.collections.list() }); };
 export const useCollectionFiles = (collectionId?: string) => { const a = useApi(); return useQuery({ queryKey: keys.collectionFiles(collectionId), queryFn: () => a.collections.files(collectionId) }); };

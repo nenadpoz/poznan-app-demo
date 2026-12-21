@@ -51,6 +51,8 @@ export interface PoznanApi {
   txCategories: Crud<TxCategory, TxCategoryInput>;
   jobs: Crud<Job, JobInput> & {
     pending(jobId: string): Promise<PendingItem[]>;
+    /** Sve očekivane stavke (svih poslova), za „Ko nam duguje“. */
+    pendingAll(): Promise<PendingItem[]>;
     /** „Završeno“: upisuje prihod za svaku stavku; prazna lista = „Završi bez naplate“. */
     finish(jobId: string, lines: PaymentLine[], comment?: string | null): Promise<void>;
     awaitPayment(jobId: string, lines: PaymentLine[], comment?: string | null): Promise<void>;

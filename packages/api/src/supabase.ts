@@ -152,6 +152,9 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
     txCategories: crud<TxCategory, never>('tx_categories', 'sort'),
     jobs: {
       ...crud<Job, never>('jobs', 'start_date'),
+      async pendingAll() {
+        return check(await sb.from('job_pending_items').select('*').is('deleted_at', null)).map(r => fromRow('job_pending_items', r));
+      },
       async pending(jobId) {
         return check(await sb.from('job_pending_items').select('*').eq('job_id', jobId).is('deleted_at', null)).map(r => fromRow('job_pending_items', r));
       },

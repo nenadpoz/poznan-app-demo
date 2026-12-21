@@ -143,6 +143,10 @@ Tri kartice, tim redom:
 - Firma ima **Tekući račun** (u izmeni firme); ekran fakture upozorava kad firmi fale adresa, PIB ili tekući račun.
 - PDV: preduzetnik u PDV-u i DOO dele ukupan iznos na osnovicu i PDV 20%; paušal i preduzetnik van PDV-a imaju napomenu da obveznik nije u sistemu PDV-a (`invoiceTotals` u `@poznan/shared`).
 
+### Ko nam duguje
+- (zahtev 21. dec 2026.) Kartica **Duguju nam** na Pregledu (ukupno i broj klijenata) otvara ekran **Ko nam duguje**: svi poslovi koji čekaju uplatu, grupisani po klijentu. Dug posla je zbir očekivanih stavki (RSD); čeka se od dana kad je naplata upisana („čeka 12 dana“). Klijenti su poređani po tome koliko dugo čekamo, pa po iznosu (`debtors` u `@poznan/shared`).
+- Red klijenta: ime, ukupan dug, najduže čekanje, dugme za poziv; ispod poslovi (kategorija, iznos, koliko dana, brojevi faktura, oznaka „kasni N dana“ kad je prošao rok plaćanja na fakturi, zvonce ako postoji podsetnik). Dodir na posao otvara karticu posla, gde su „Uplaćeno, posao završen“ i podsetnik za naplatu.
+
 ### Podsetnik za uplatu
 - Posao u statusu Čeka uplatu može imati podsetnike: datum, vreme, kome (**Samo meni** ili **Oba korisnika**), napomena.
 - Kad dođe vreme, stiže obaveštenje „Podsetnik: čeka se uplata“ (klik otvara posao); u pravoj aplikaciji i push/email po ličnim podešavanjima. Posle uplate podsetnici više ne stižu.

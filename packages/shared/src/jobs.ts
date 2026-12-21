@@ -108,3 +108,37 @@ export function jobMoney(
 export const JOB_FILTERS = [['aktivni', 'Aktivni'], ['cekanje', 'Na čekanju'], ['proces', 'U procesu'], ['uplata', 'Čeka uplatu'], ['zavrseno', 'Završeno']] as const;
 export type JobFilter = (typeof JOB_FILTERS)[number][0];
 export const jobInFilter = (status: string, f: JobFilter) => (f === 'aktivni' ? status !== 'zavrseno' : status === f);
+
+/** Broj dana između dva ISO datuma (`to` − `from`), po kalendaru. */
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to.slice(0, 10)}T12:00:00Z`) - Date.parse(`${from.slice(0, 10)}T12:00:00Z`)) / 86_400_000);
+
+export interface DebtJob { jobId: string; amount: number; since: string; days: number; invoiceNos: string[] }
+export interface Debtor { clientId: string; total: number; days: number; jobs: DebtJob[] }
+
+/**
+ * „Ko nam duguje“: poslovi koji čekaju uplatu, po klijentu. Dug posla je zbir očekivanih stavki (RSD), a čeka se od
+ * dana kad je prva stavka upisana. Klijenti su poređani po tome koliko dugo čekamo, pa po iznosu.
+ */
+export function debtors(
+  jobs: { id: string; clientId: string; status: string }[],
+  pending: { jobId: string; amount: number; createdAt: string; invoiceNo: string | null }[],
+  today: string,
+): Debtor[] {
+  const byClient = new Map<string, Debtor>();
+  for (const j of jobs) {
+    if (j.status !== 'uplata') continue;
+    const items = pending.filter(p => p.jobId === j.id);
+    if (!items.length) continue;
+    const since = items.map(p => p.createdAt.slice(0, 10)).sort()[0]!;
+    const dj: DebtJob = {
+      jobId: j.id, amount: items.reduce((s, p) => s + p.amount, 0), since, days: Math.max(0, daysBetween(since, today)),
+      invoiceNos: items.map(p => p.invoiceNo).filter((n): n is string => !!n),
+    };
+    const d = byClient.get(j.clientId) ?? { clientId: j.clientId, total: 0, days: 0, jobs: [] };
+    d.total += dj.amount; d.days = Math.max(d.days, dj.days); d.jobs.push(dj);
+    byClient.set(j.clientId, d);
+  }
+  for (const d of byClient.values()) d.jobs.sort((a, b) => b.days - a.days || b.amount - a.amount);
+  return [...byClient.values()].sort((a, b) => b.days - a.days || b.total - a.total);
+}
