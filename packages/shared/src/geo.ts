@@ -76,3 +76,11 @@ export function geoBounds(points: readonly LatLng[]): [[number, number], [number
   const pad = 0.01;
   return [[Math.min(...lats) - pad, Math.min(...lngs) - pad], [Math.max(...lats) + pad, Math.max(...lngs) + pad]];
 }
+
+/**
+ * Redosled pinova na mapi: po datumu početka bušenja (pa vremenu); poslovi bez datuma na kraju. Broj pina je mesto u ovom redu (od 1).
+ */
+export function mapOrder<T extends { id: string; startDate?: string | null; startTime?: string | null }>(jobs: readonly T[]): (T & { no: number })[] {
+  const key = (j: T) => [j.startDate ? '0' + j.startDate : '1', j.startTime ? '0' + j.startTime : '1', j.id].join('|');
+  return [...jobs].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).map((j, i) => ({ ...j, no: i + 1 }));
+}

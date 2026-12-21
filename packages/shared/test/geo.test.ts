@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLocation, distanceKm, GEO_HOME, geoBounds, geoQuery, geoTarget, nearestTo, parseGeocode, parseNominatim } from '../src/geo';
+import { chooseLocation, mapOrder, distanceKm, GEO_HOME, geoBounds, geoQuery, geoTarget, nearestTo, parseGeocode, parseNominatim } from '../src/geo';
 import { jobSchema } from '../src/schemas';
 
 describe('mapa poslova', () => {
@@ -40,6 +40,14 @@ describe('mapa poslova', () => {
     expect(chooseLocation(null, place)).toEqual({ point: place, precise: false });
     expect(chooseLocation(far, null)).toEqual({ point: far, precise: true });
     expect(chooseLocation(null, null)).toBeNull();
+  });
+  it('brojevi pinova po datumu početka', () => {
+    const r = mapOrder([
+      { id: 'a', startDate: null }, { id: 'b', startDate: '2026-12-20', startTime: '10:00' },
+      { id: 'c', startDate: '2026-12-20', startTime: '08:00' }, { id: 'd', startDate: '2026-12-01' }, { id: 'e', startDate: '2026-12-20' },
+    ]);
+    expect(r.map(j => `${j.no}${j.id}`)).toEqual(['1d', '2c', '3b', '4e', '5a']);
+    expect(mapOrder([])).toEqual([]);
   });
   it('razdaljina i granice', () => {
     expect(distanceKm({ lat: 44.787, lng: 20.457 }, { lat: 44.755, lng: 19.694 })).toBeCloseTo(60.3, 0);
