@@ -154,7 +154,9 @@ Tri kartice, tim redom:
 
 ### Mapa aktivnih poslova
 - (zahtev 21. dec 2026.) Ikonica pribadače pored statistike u Poslovima otvara **Mapu**: aktivni poslovi (svi osim završenih) kao tačke u boji statusa, sa filterom po statusu. Dodir na tačku pokazuje klijenta, kategoriju, status i datum; „Otvori posao“ vodi na karticu posla, „Navigacija“ otvara Google mape do tačke.
-- Ispod mape je lista aktivnih poslova bez lokacije. „Pronađi po adresi“ traži sve odjednom (OpenStreetMap, isti servis kao predlozi adrese) i upisuje pronađene.
+- Ispod mape je lista aktivnih poslova bez lokacije. Pri otvaranju mape lokacija se **sama traži** za poslove koji je nemaju (jednom po pokretanju aplikacije); „Pronađi po adresi“ ponavlja pretragu i javlja rezultat.
+- Pretraga (`geocodeJob`, OpenStreetMap Nominatim, jedan upit u sekundi): prvo **mesto**, pa **ulica i broj** u tom mestu. Ako ulica nije upisana, ne nađe se ili je nađena dalje od 15 km od mesta, pin ide na **sredinu mesta**. Od više mesta istog imena (Rakovac, Popovica…) bira se ono najbliže Novom Sadu. Mesta se nalaze i bez kvačica („Krcedin“). Adresa „Ulica 3, Rakovac“ bez mesta: mesto je deo posle zareza.
+- Kad se na poslu promeni klijent ili adresa, a lokacija nije ručno postavljena, stara lokacija se briše i mapa je traži ponovo.
 - Lokacija posla (`lat`, `lng`) se postavlja u formi posla: **Po adresi** (adresa i mesto posla, ili klijenta ako ih nema), **Moja lokacija** (GPS telefona, kad si na terenu) ili **Ukloni**. Na kartici posla dugme za navigaciju vodi do tačke na mapi kad je lokacija postavljena.
 - Mapa je OpenStreetMap (bez Google ključa); pretraga adrese šalje samo adresu i mesto, bez imena klijenta.
 
