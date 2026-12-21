@@ -152,6 +152,13 @@ Tri kartice, tim redom:
 - (zahtev 21. dec 2026.) Kartica **Duguju nam** na Pregledu (ukupno i broj klijenata) otvara ekran **Ko nam duguje**: svi poslovi koji čekaju uplatu, grupisani po klijentu. Dug posla je zbir očekivanih stavki (RSD); čeka se od dana kad je naplata upisana („čeka 12 dana“). Klijenti su poređani po tome koliko dugo čekamo, pa po iznosu (`debtors` u `@poznan/shared`).
 - Red klijenta: ime, ukupan dug, najduže čekanje, dugme za poziv; ispod poslovi (kategorija, iznos, koliko dana, brojevi faktura, oznaka „kasni N dana“ kad je prošao rok plaćanja na fakturi). Dodir na posao otvara karticu posla, gde su „Uplaćeno, posao završen“ i podsetnik za naplatu.
 
+### Statistika poslova
+- (zahtev 21. dec 2026.) Ikonica grafikona u zaglavlju Poslova otvara **Statistiku** za izabrani mesec (strelice levo i desno) ili celu godinu.
+- Gore: zarada (naplaćeno), izbušeni metri, broj poslova, prosečna cena po metru i dogovorena vrednost.
+- **Po kategoriji posla**: broj poslova, metri, naplaćeno i cena po metru.
+- **Najbolji klijenti**: do 5, po naplaćenom u periodu.
+- Pravila (`jobStats` u `@poznan/shared`): posao pripada mesecu po datumu završetka (ili početka ako kraj nije upisan) i broji se samo kad je izbušen (Čeka uplatu ili Završeno). Dogovorena vrednost je cena po metru × metri, u RSD po današnjem kursu; prosečna cena po metru računa se samo od poslova koji imaju i cenu i metre. Naplaćeno su prihodi vezani za poslove, po datumu uplate (kapara iz prošlog meseca ide u prošli mesec).
+
 ### Podsetnik za uplatu
 - Posao u statusu Čeka uplatu može imati podsetnike: datum, vreme, kome (**Samo meni** ili **Oba korisnika**), napomena.
 - Kad dođe vreme, stiže obaveštenje „Podsetnik: čeka se uplata“ (klik otvara posao); u pravoj aplikaciji i push/email po ličnim podešavanjima. Posle uplate podsetnici više ne stižu.

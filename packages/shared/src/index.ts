@@ -17,3 +17,4 @@ export * from './voice';
 export * from './wallet';
 export * from './documents';
 export * from './search';
+export * from './jobStats';
