@@ -19,6 +19,9 @@ ROOT=${BACKUP_ROOT:-gdrive:Poznan backup}
 export RCLONE_CONFIG_SB_TYPE=s3 RCLONE_CONFIG_SB_PROVIDER=Other RCLONE_CONFIG_SB_FORCE_PATH_STYLE=true
 export RCLONE_CONFIG_SB_ENDPOINT=${SUPABASE_S3_ENDPOINT:-https://$REF.storage.supabase.co/storage/v1/s3}
 export RCLONE_CONFIG_SB_REGION=${SUPABASE_S3_REGION:-eu-west-1}
+# Razmaci i novi redovi oko ključa (lepljenje u gh secret set) bi pokvarili potpis
+SUPABASE_S3_KEY_ID=$(printf %s "$SUPABASE_S3_KEY_ID" | tr -d '[:space:]'); SUPABASE_S3_SECRET=$(printf %s "$SUPABASE_S3_SECRET" | tr -d '[:space:]')
+echo "S3 ključ: ID ${#SUPABASE_S3_KEY_ID} znakova, secret ${#SUPABASE_S3_SECRET} znakova"
 export RCLONE_CONFIG_SB_ACCESS_KEY_ID=$SUPABASE_S3_KEY_ID RCLONE_CONFIG_SB_SECRET_ACCESS_KEY=$SUPABASE_S3_SECRET
 if [[ $ROOT == gdrive:* ]]; then
   : "${RCLONE_DRIVE_TOKEN:?Postavi RCLONE_DRIVE_TOKEN}"

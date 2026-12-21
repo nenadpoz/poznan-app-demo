@@ -40,6 +40,7 @@ echo "Vraćen backup $STAMP"
 if [[ -n ${SUPABASE_S3_KEY_ID:-} && -n ${SUPABASE_S3_SECRET:-} ]]; then
   export RCLONE_CONFIG_SB_TYPE=s3 RCLONE_CONFIG_SB_PROVIDER=Other RCLONE_CONFIG_SB_FORCE_PATH_STYLE=true
   export RCLONE_CONFIG_SB_ENDPOINT=https://${SUPABASE_PROJECT_REF:-nczptyiamjlvgsryiivk}.storage.supabase.co/storage/v1/s3 RCLONE_CONFIG_SB_REGION=eu-west-1
+  SUPABASE_S3_KEY_ID=$(printf %s "$SUPABASE_S3_KEY_ID" | tr -d '[:space:]'); SUPABASE_S3_SECRET=$(printf %s "$SUPABASE_S3_SECRET" | tr -d '[:space:]')
   export RCLONE_CONFIG_SB_ACCESS_KEY_ID=$SUPABASE_S3_KEY_ID RCLONE_CONFIG_SB_SECRET_ACCESS_KEY=$SUPABASE_S3_SECRET
   for b in photos documents; do rclone copy "gdrive:Poznan backup/Fajlovi/$b" "sb:$b" --checksum --stats-one-line -v 2>&1 | tail -1; done
   echo "Fajlovi vraćeni"
