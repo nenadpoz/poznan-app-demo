@@ -26,6 +26,11 @@ Opšta pravila:
 - Na ekranima detalja (posao, klijent, saradnik, firma, zadatak, unos) gornji red ima samo dugmad: nazad, izmena, valuta, zvonce, profil. Naziv i oznake (kategorija, status) su u redu ispod, da se ime ne skraćuje. Zadatak nema naslov jer mu je naziv u prvoj kartici, a napomena zadatka ide ispod natpisa, preko cele širine.
 - Gore desno na svakom ekranu: **zvonce** sa crvenim brojem nepročitanih obaveštenja (broj se ne prikazuje kad je 0) i avatar koji otvara Podešavanja.
 
+## 2a. Pretraga
+- (zahtev 21. dec 2026.) **Lupa u zaglavlju** svakog ekrana otvara **Pretragu**: jedno polje koje odjednom traži klijente (ime, telefon, mesto, adresa, PIB, šta radi), poslove (klijent, kategorija, komentar, adresa posla), promet (komentar, kategorija, iznos, broj fakture, klijent), zadatke (naziv, napomena), dokumente (naziv, opis), kolekcije i firme.
+- Ne pravi razliku između velikih i malih slova ni kvačica („ilic“ nalazi „Ilić“); svaka reč upita mora da se nađe; iznos se nalazi i sa tačkama i bez („117.200“, „117200“) (`searchMatch` u `@poznan/shared`). Pretraga kreće od drugog slova.
+- Rezultati su grupisani po vrsti (do 5 po grupi, „Prikaži sve (N)“); dodir otvara stavku.
+
 ## 3. Pregled (početna)
 Tri kartice, tim redom:
 1. **Trake limita**: po jedna traka za svaku firmu koja nije zatvorena. Levo naplaćeno u tekućoj godini, desno preostalo do limita, naziv firme unutar trake (centriran, menja boju preko granice popune). Maksimum je paušal limit iz podešavanja (podrazumevano 6.000.000 RSD), ne ispisuje se. Boja: zelena, žuta od 80%, crvena od 95%; preko limita preostalo je negativno i crveno. Svaki korisnik može svakoj firmi da izabere stalnu boju trake (Podešavanja → Boje traka limita); preostali iznos i dalje menja boju po limitu.
