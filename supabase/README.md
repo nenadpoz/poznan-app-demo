@@ -107,3 +107,5 @@ Prima samo prijavljenog korisnika (JWT). Ključ Gemini API-ja (aistudio.google.c
 supabase secrets set GEMINI_API_KEY=...
 npx -y supabase@2.54.11 functions deploy voice-parse
 ```
+
+- Provera S3 ključa pre upisa u GitHub secrets: `bash supabase/scripts/check-s3-key.sh` (ključevi se unose sakriveno; ispisuje dužinu i da li Supabase prihvata ključ).
