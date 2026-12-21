@@ -155,7 +155,7 @@ Tri kartice, tim redom:
 ### Mapa aktivnih poslova
 - (zahtev 21. dec 2026.) Ikonica pribadače pored statistike u Poslovima otvara **Mapu**: aktivni poslovi (svi osim završenih) kao tačke u boji statusa, sa filterom po statusu. Dodir na tačku pokazuje klijenta, kategoriju, status i datum; „Otvori posao“ vodi na karticu posla, „Navigacija“ otvara Google mape do tačke.
 - Ispod mape je lista aktivnih poslova bez lokacije. „Pronađi po adresi“ traži sve odjednom (OpenStreetMap, jedna adresa u sekundi) i upisuje pronađene.
-- Lokacija posla (`lat`, `lng`) se postavlja u formi posla: **Po adresi** (adresa i mesto posla, ili klijenta ako ih nema), **Moja lokacija** (GPS telefona, kad si na terenu) ili **Ukloni**. Kartica posla ima dugme „Na mapi“.
+- Lokacija posla (`lat`, `lng`) se postavlja u formi posla: **Po adresi** (adresa i mesto posla, ili klijenta ako ih nema), **Moja lokacija** (GPS telefona, kad si na terenu) ili **Ukloni**. Na kartici posla dugme za navigaciju vodi do tačke na mapi kad je lokacija postavljena.
 - Mapa je OpenStreetMap (bez Google ključa); pretraga adrese šalje samo adresu i mesto, bez imena klijenta.
 
 ### Statistika poslova
