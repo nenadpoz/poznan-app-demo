@@ -40,10 +40,11 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
       return r ? fromRow<T>(table, r) : null;
     },
     async create(input) {
-      return fromRow<T>(table, check(await sb.from(table).insert({ ...toRow(table, input as Record<string, unknown>), client_at: now() }).select().single()));
+      // `id` i `clientAt` mogu doći iz offline reda (izmena nastala na telefonu ranije)
+      return fromRow<T>(table, check(await sb.from(table).insert({ client_at: now(), ...toRow(table, input as Record<string, unknown>) }).select().single()));
     },
     async update(id, patch) {
-      return fromRow<T>(table, check(await sb.from(table).update({ ...toRow(table, patch as Record<string, unknown>), client_at: now() }).eq('id', id).select().single()));
+      return fromRow<T>(table, check(await sb.from(table).update({ client_at: now(), ...toRow(table, patch as Record<string, unknown>) }).eq('id', id).select().single()));
     },
     async remove(id) {
       ok(await sb.from(table).update({ deleted_at: now(), client_at: now() }).eq('id', id));
@@ -241,7 +242,7 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
       },
       async createMany(inputs) {
         // Jedan insert = jedna transakcija u bazi (oba reda ili nijedan)
-        const rows = inputs.map(i => ({ ...toRow('transactions', i as Record<string, unknown>), client_at: now() }));
+        const rows = inputs.map(i => ({ client_at: now(), ...toRow('transactions', i as Record<string, unknown>) }));
         return check(await sb.from('transactions').insert(rows).select()).map(r => fromRow<Transaction>('transactions', r));
       },
     },
@@ -305,8 +306,8 @@ export function createSupabaseApi(sb: SupabaseClient): PoznanApi {
         return check(await sb.from('comments').select('*').eq('target_type', target).eq('target_id', targetId).is('deleted_at', null).order('created_at'))
           .map(r => fromRow('comments', r));
       },
-      async add(target, targetId, text, parentId) {
-        return fromRow('comments', check(await sb.from('comments').insert({ target_type: target, target_id: targetId, text, parent_id: parentId ?? null, client_at: now() }).select().single()));
+      async add(target, targetId, text, parentId, extra) {
+        return fromRow('comments', check(await sb.from('comments').insert({ target_type: target, target_id: targetId, text, parent_id: parentId ?? null, client_at: now(), ...(extra?.id ? { id: extra.id } : {}), ...(extra?.clientAt ? { client_at: extra.clientAt } : {}) }).select().single()));
       },
       async remove(id) { ok(await sb.from('comments').update({ deleted_at: now() }).eq('id', id)); },
     },

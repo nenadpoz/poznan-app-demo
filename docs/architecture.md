@@ -85,11 +85,13 @@ Pravila koja čuva baza:
 - Trigger `audit_row_change()` na svim tabelama upisuje staro i novo stanje, korisnika i `client_at` (kad je izmena nastala na telefonu).
 
 ## Offline (mobile)
-- PowerSync sync rules: oba admina dobijaju sve deljene tabele + samo svoje lične redove. Slike po potrebi (attachments queue).
-- Pisanje ide u lokalni SQLite odmah, pa u red; connector šalje na Supabase kad ima mreže, kroz iste RLS i zod provere.
+Sada (21. dec 2026.), bez PowerSync-a:
+- **Čitanje**: keš podataka (TanStack Query) se čuva na telefonu (AsyncStorage) do 7 dana, pa aplikacija bez mreže otvara i prikazuje sve što je već bilo učitano. Prijava ostaje sačuvana; prva prijava mora online.
+- **Pisanje**: `createOfflineApi` u `@poznan/api` obavija isti `PoznanApi`. Unos, izmena i brisanje klijenata, saradnika, poslova, zadataka, prometa, uloga, prenosa i komentari bez mreže idu u red na telefonu i odmah se vide na ekranu; red se šalje redom kad se mreža vrati (i na dugme). Nov zapis dobija id na telefonu, `client_at` je vreme nastanka izmene. Duplikat pri ponovnom slanju se računa kao poslat; izmena koju baza odbije ostaje u listi neuspelih sa porukom i može da se odbaci.
+- Mreža se prati preko NetInfo, a i greška mreže pri pozivu prebacuje aplikaciju u offline dok se server ne javi. Traka na vrhu pokazuje „Bez interneta“ i broj izmena na čekanju.
 - Sukobi: poslednja izmena reda pobeđuje; audit čuva obe verzije.
-- Ne radi offline: glasovno parsiranje, slanje push/email-a, dodela broja fakture (forma ostaje dostupna). Slike se snimaju offline i šalju kasnije.
-- Prva prijava mora online; posle toga sesija važi offline.
+- Ne radi offline (traži mrežu, poruka na ekranu): naplata posla i „Čeka uplatu“ (RPC), faktura (broj se dodeljuje u bazi), slike i fajlovi, dokumenti i kolekcije, podešavanja, glasovna komanda, mapa i pretraga adrese. Stanje novca i limiti se preračunavaju posle slanja.
+- Kasnije (ako zatreba): PowerSync (SQLite na telefonu, sync rules, slike u redu), sa istim `PoznanApi` interfejsom.
 
 ## Obaveštenja (jedan tok za zvonce, push i email)
 1. **Nastanak**: trigger na `comments` (komentar, odgovor) upisuje red u `notifications` za drugog korisnika. pg_cron svakog minuta pravi obaveštenja za: podsetnike za uplatu, početak posla, rok zadatka danas, prelazak firme preko 80%/95% limita.

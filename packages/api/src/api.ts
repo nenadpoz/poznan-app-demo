@@ -115,7 +115,8 @@ export interface PoznanApi {
   };
   comments: {
     list(target: Comment['target'], targetId: string): Promise<Comment[]>;
-    add(target: Comment['target'], targetId: string, text: string, parentId?: string | null): Promise<Comment>;
+    /** `extra`: id i vreme nastanka kad komentar stiže iz offline reda. */
+    add(target: Comment['target'], targetId: string, text: string, parentId?: string | null, extra?: { id?: string; clientAt?: string }): Promise<Comment>;
     remove(id: string): Promise<void>;
   };
   notifications: {

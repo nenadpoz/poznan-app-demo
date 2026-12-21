@@ -11,6 +11,8 @@ describe('mapa poslova', () => {
   });
   it('odgovor pretrage', () => {
     expect(parseGeocode([{ lat: '44.75', lon: '19.69' }])).toEqual({ lat: 44.75, lng: 19.69 });
+    expect(parseGeocode({ type: 'FeatureCollection', features: [{ geometry: { coordinates: [19.84, 45.25] } }] })).toEqual({ lat: 45.25, lng: 19.84 });
+    expect(parseGeocode({ features: [] })).toBeNull();
     expect(parseGeocode([])).toBeNull();
     expect(parseGeocode({ error: 'x' })).toBeNull();
     expect(parseGeocode([{ lat: 'x', lon: '1' }])).toBeNull();

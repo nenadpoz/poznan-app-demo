@@ -1,6 +1,6 @@
 /**
  * Mapa aktivnih poslova (zahtev 21. dec 2026.): upit za pretragu adrese, granice prikaza i razdaljina.
- * Adresa se traži preko OpenStreetMap (Nominatim) samo na dugme, jedna po jedna (najviše jedna u sekundi).
+ * Adresa se traži preko OpenStreetMap (Photon, isti servis kao predlozi adrese) samo na dugme, jedna po jedna.
  */
 export interface LatLng { lat: number; lng: number }
 
@@ -15,11 +15,12 @@ export function geoQuery(address: string | null | undefined, city: string | null
   return `${parts.join(', ')}, Srbija`;
 }
 
-/** Prvi rezultat Nominatim pretrage kao tačka; ništa ili neispravno → null. */
+/** Prvi rezultat pretrage kao tačka: Photon (GeoJSON, [dužina, širina]) ili Nominatim (niz sa lat/lon); ništa ili neispravno → null. */
 export function parseGeocode(json: unknown): LatLng | null {
+  const f = (json as { features?: { geometry?: { coordinates?: unknown[] } }[] } | null)?.features?.[0];
   const r = Array.isArray(json) ? json[0] : null;
-  const lat = Number(r?.lat), lng = Number(r?.lon);
-  return r && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+  const [lng, lat] = f ? [Number(f.geometry?.coordinates?.[0]), Number(f.geometry?.coordinates?.[1])] : [Number(r?.lon), Number(r?.lat)];
+  return (f || r) && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
 /** Razdaljina u km (haversine). */

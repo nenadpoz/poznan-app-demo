@@ -3,7 +3,7 @@
  * Ne ide kroz Supabase jer ne čita ni ne menja podatke aplikacije. Prednost imaju rezultati oko Novog Sada.
  * `lang=default` daje lokalne nazive (ćirilica, pa latinica), a ne engleske po jeziku telefona („Beocin Municipality“).
  */
-import { addressSuggestions, parseAddressQuery, type AddressSuggestion, type PhotonFeature } from '@poznan/shared';
+import { addressSuggestions, parseAddressQuery, parseGeocode, type AddressSuggestion, type LatLng, type PhotonFeature } from '@poznan/shared';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NEAR = { lat: 45.25, lon: 19.84 }; // Novi Sad
@@ -17,4 +17,11 @@ export async function searchAddress(input: string, opts: { signal?: AbortSignal;
   if (!res.ok) return [];
   const json = (await res.json()) as { features?: PhotonFeature[] };
   return addressSuggestions(json.features ?? [], number, opts.max);
+}
+
+/** Tačka za adresu (lokacija posla na mapi): prvi rezultat ili null. Greška mreže se baca dalje. */
+export async function geocodeAddress(query: string): Promise<LatLng | null> {
+  const res = await fetch(`${PHOTON}?q=${encodeURIComponent(query)}&limit=1&lang=default&lat=${NEAR.lat}&lon=${NEAR.lon}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`Pretraga adrese nije uspela (${res.status})`);
+  return parseGeocode(await res.json());
 }
