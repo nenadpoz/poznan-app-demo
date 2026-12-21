@@ -97,8 +97,14 @@ export const jobSchema = z
   pricePerMeter: z.number().nonnegative('Cena ne može biti negativna').nullable().optional(),
   meters: z.number().nonnegative('Metri ne mogu biti negativni').nullable().optional(),
   priceCurrency: z.enum(CURRENCIES).default('RSD'),
+  /** Lokacija posla na mapi (WGS84); obe ili nijedna. */
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lng: z.number().min(-180).max(180).nullable().optional(),
   })
-  .refine(j => !j.endTime || !j.startTime || j.endTime > j.startTime, { message: 'Kraj mora biti posle početka', path: ['endTime'] });
+  .superRefine((j, ctx) => {
+    if (j.endTime && j.startTime && j.endTime <= j.startTime) ctx.addIssue({ code: 'custom', message: 'Kraj mora biti posle početka', path: ['endTime'] });
+    if ((j.lat == null) !== (j.lng == null)) ctx.addIssue({ code: 'custom', message: 'Lokacija nije potpuna', path: ['lat'] });
+  });
 export type JobInput = z.infer<typeof jobSchema>;
 
 export const paymentLineSchema = z.object({

@@ -152,6 +152,12 @@ Tri kartice, tim redom:
 - (zahtev 21. dec 2026.) Kartica **Duguju nam** na Pregledu (ukupno i broj klijenata) otvara ekran **Ko nam duguje**: svi poslovi koji čekaju uplatu, grupisani po klijentu. Dug posla je zbir očekivanih stavki (RSD); čeka se od dana kad je naplata upisana („čeka 12 dana“). Klijenti su poređani po tome koliko dugo čekamo, pa po iznosu (`debtors` u `@poznan/shared`).
 - Red klijenta: ime, ukupan dug, najduže čekanje, dugme za poziv; ispod poslovi (kategorija, iznos, koliko dana, brojevi faktura, oznaka „kasni N dana“ kad je prošao rok plaćanja na fakturi). Dodir na posao otvara karticu posla, gde su „Uplaćeno, posao završen“ i podsetnik za naplatu.
 
+### Mapa aktivnih poslova
+- (zahtev 21. dec 2026.) Ikonica pribadače pored statistike u Poslovima otvara **Mapu**: aktivni poslovi (svi osim završenih) kao tačke u boji statusa, sa filterom po statusu. Dodir na tačku pokazuje klijenta, kategoriju, status i datum; „Otvori posao“ vodi na karticu posla, „Navigacija“ otvara Google mape do tačke.
+- Ispod mape je lista aktivnih poslova bez lokacije. „Pronađi po adresi“ traži sve odjednom (OpenStreetMap, jedna adresa u sekundi) i upisuje pronađene.
+- Lokacija posla (`lat`, `lng`) se postavlja u formi posla: **Po adresi** (adresa i mesto posla, ili klijenta ako ih nema), **Moja lokacija** (GPS telefona, kad si na terenu) ili **Ukloni**. Kartica posla ima dugme „Na mapi“.
+- Mapa je OpenStreetMap (bez Google ključa); pretraga adrese šalje samo adresu i mesto, bez imena klijenta.
+
 ### Statistika poslova
 - (zahtev 21. dec 2026.) Ikonica grafikona u zaglavlju Poslova otvara **Statistiku** za izabrani mesec (strelice levo i desno) ili celu godinu.
 - Gore: zarada (naplaćeno), izbušeni metri, broj poslova, prosečna cena po metru i dogovorena vrednost.
