@@ -95,6 +95,17 @@ describe('offline red izmena', () => {
     expect(off.items()).toHaveLength(0);
   });
 
+  it('radnja koja traži internet: razumljiva poruka bez mreže', async () => {
+    const { s, api } = fakeServer();
+    (api as unknown as Record<string, unknown>).invoices = { issue: async () => { s.calls++; throw new TypeError('Network request failed'); } };
+    (api as unknown as Record<string, unknown>).auth = { onChange: () => () => undefined };
+    let down = 0;
+    const off = createOfflineApi(api, { store: { load: async () => [], save: async () => undefined }, isOnline: () => true, onNetworkError: () => { down++; } });
+    await expect(off.api.invoices.issue('job_line' as never, 'x', {} as never)).rejects.toThrow('Nema interneta');
+    expect(down).toBe(1);
+    expect(typeof off.api.auth.onChange(() => undefined)).toBe('function');
+  });
+
   it('prepoznaje grešku mreže', () => {
     expect(isNetworkError(new TypeError('Network request failed'))).toBe(true);
     expect(isNetworkError(new Error('TypeError: Failed to fetch'))).toBe(true);

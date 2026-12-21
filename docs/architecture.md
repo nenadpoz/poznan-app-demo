@@ -88,9 +88,10 @@ Pravila koja čuva baza:
 Sada (21. dec 2026.), bez PowerSync-a:
 - **Čitanje**: keš podataka (TanStack Query) se čuva na telefonu (AsyncStorage) do 7 dana, pa aplikacija bez mreže otvara i prikazuje sve što je već bilo učitano. Prijava ostaje sačuvana; prva prijava mora online.
 - **Pisanje**: `createOfflineApi` u `@poznan/api` obavija isti `PoznanApi`. Unos, izmena i brisanje klijenata, saradnika, poslova, zadataka, prometa, uloga, prenosa i komentari bez mreže idu u red na telefonu i odmah se vide na ekranu; red se šalje redom kad se mreža vrati (i na dugme). Nov zapis dobija id na telefonu, `client_at` je vreme nastanka izmene. Duplikat pri ponovnom slanju se računa kao poslat; izmena koju baza odbije ostaje u listi neuspelih sa porukom i može da se odbaci.
+- Posle prijave (i kad se mreža vrati) glavne liste se učitaju unapred, da bez mreže rade i ekrani koji još nisu otvarani.
 - Mreža se prati preko NetInfo, a i greška mreže pri pozivu prebacuje aplikaciju u offline dok se server ne javi. Traka na vrhu pokazuje „Bez interneta“ i broj izmena na čekanju.
 - Sukobi: poslednja izmena reda pobeđuje; audit čuva obe verzije.
-- Ne radi offline (traži mrežu, poruka na ekranu): naplata posla i „Čeka uplatu“ (RPC), faktura (broj se dodeljuje u bazi), slike i fajlovi, dokumenti i kolekcije, podešavanja, glasovna komanda, mapa i pretraga adrese. Stanje novca i limiti se preračunavaju posle slanja.
+- Ne radi offline (poruka „Nema interneta: ova radnja traži internet“): naplata posla i „Čeka uplatu“ (RPC), faktura (broj se dodeljuje u bazi), slike i fajlovi, dokumenti i kolekcije, podešavanja, glasovna komanda, mapa i pretraga adrese. Stanje novca i limiti se preračunavaju posle slanja.
 - Kasnije (ako zatreba): PowerSync (SQLite na telefonu, sync rules, slike u redu), sa istim `PoznanApi` interfejsom.
 
 ## Obaveštenja (jedan tok za zvonce, push i email)

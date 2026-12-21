@@ -37,7 +37,9 @@ export interface OfflineOptions {
 
 /** Greška mreže (nema interneta, server nedostupan), za razliku od greške baze. */
 export const isNetworkError = (e: unknown) =>
-  /network request failed|failed to fetch|fetch failed|network ?error|load failed|timed? ?out|aborted/i.test(e instanceof Error ? e.message : String(e ?? ''));
+  /network request failed|failed to fetch|fetch failed|network ?error|load failed|timed? ?out|aborted|nema interneta/i.test(e instanceof Error ? e.message : String(e ?? ''));
+/** Poruka za radnju koja traži internet (naplata, faktura, slike…), umesto tehničke greške. */
+export const OFFLINE_MESSAGE = 'Nema interneta: ova radnja traži internet. Pokušaj kad se mreža vrati.';
 /** Duplikat ključa: zapis je već stigao (ponovno slanje istog unosa). */
 const isDuplicate = (e: unknown) => /23505|duplicate key/i.test(`${(e as { code?: string })?.code ?? ''} ${e instanceof Error ? e.message : ''}`);
 
@@ -72,8 +74,16 @@ export function createOfflineApi(base: PoznanApi, o: OfflineOptions): OfflineApi
     createdAt: at, updatedAt: at, deletedAt: null, createdBy: o.userId?.() ?? null, updatedBy: o.userId?.() ?? null, ...input, id,
   });
 
-  const api: PoznanApi = { ...base };
   const b = base as unknown as Record<string, Record<string, (...a: unknown[]) => Promise<unknown>>>;
+  // Sve ostale radnje: greška mreže dobija razumljivu poruku i javlja da server nije dostupan
+  const api = Object.fromEntries(Object.entries(b).map(([ns, fns]) => [ns, typeof fns === 'object' && fns
+    ? Object.fromEntries(Object.entries(fns).map(([k, f]) => [k, typeof f === 'function' && !(ns === 'auth' && k === 'onChange') // onChange vraća odjavu odmah, nije Promise
+      ? (...args: unknown[]) => Promise.resolve().then(() => f(...args)).catch((e: unknown) => {
+        if (isNetworkError(e)) { o.onNetworkError?.(); throw Object.assign(new Error(OFFLINE_MESSAGE), { code: 'offline', cause: e }); }
+        throw e;
+      })
+      : f]))
+    : fns])) as unknown as PoznanApi;
   const w = api as unknown as Record<string, Record<string, unknown>>;
   for (const ns of OFFLINE_NS) {
     const orig = b[ns]!;
