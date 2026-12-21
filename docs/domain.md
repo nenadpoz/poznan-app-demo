@@ -159,7 +159,7 @@ Tri kartice, tim redom:
 - Pretraga (`geocodeJob`, OpenStreetMap Nominatim, jedan upit u sekundi): prvo **mesto**, pa **ulica i broj** u tom mestu. Ako ulica nije upisana, ne nađe se ili je nađena dalje od 15 km od mesta, pin ide na **sredinu mesta**. Od više mesta istog imena (Rakovac, Popovica…) bira se ono najbliže Novom Sadu. Mesta se nalaze i bez kvačica („Krcedin“). Adresa „Ulica 3, Rakovac“ bez mesta: mesto je deo posle zareza.
 - Kad se na poslu promeni klijent ili adresa, a lokacija nije ručno postavljena, stara lokacija se briše i mapa je traži ponovo.
 - Lokacija posla (`lat`, `lng`) se postavlja u formi posla: **Po adresi** (adresa i mesto posla, ili klijenta ako ih nema), **Moja lokacija** (GPS telefona, kad si na terenu) ili **Ukloni**. Na kartici posla dugme za navigaciju vodi do tačke na mapi kad je lokacija postavljena.
-- Mapa je OpenStreetMap (bez Google ključa); pretraga adrese šalje samo adresu i mesto, bez imena klijenta.
+- Mapa je **Google mapa** na Androidu (react-native-maps; Maps SDK for Android je besplatan za mobilne mape) i Apple mapa na iOS-u. Ključ `GOOGLE_MAPS_ANDROID_KEY` je u EAS okruženju „preview“ (ograničen na paket `rs.poznan.app` i SHA-1 potpisa), ne u repou. Bez ključa build koristi OpenStreetMap (Leaflet u WebView-u). Pretraga adrese šalje samo adresu i mesto, bez imena klijenta.
 
 ### Statistika poslova
 - (zahtev 21. dec 2026.) Ikonica grafikona u zaglavlju Poslova otvara **Statistiku** za izabrani mesec (strelice levo i desno) ili celu godinu.
