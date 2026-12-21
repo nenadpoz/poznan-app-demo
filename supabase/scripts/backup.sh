@@ -7,6 +7,7 @@
 #   roles.sql, schema.sql, data.sql  kompletna baza (za novi projekat, vidi supabase/README.md)
 #   public-data.sql                   samo podaci aplikacije (za vraćanje na istom projektu, restore.sh)
 # Backupi stariji od KEEP_DAYS (podrazumevano 30) se brišu, ali tek posle uspešnog novog.
+# Posle baze ide i backup fajlova (slike, dokumenti, kolekcije) u „Poznan backup/Fajlovi“ (backup-files.sh).
 set -euo pipefail
 : "${SUPABASE_DB_URL:?Postavi SUPABASE_DB_URL (Session pooler URI)}"
 : "${RCLONE_DRIVE_TOKEN:?Postavi RCLONE_DRIVE_TOKEN}"
@@ -32,10 +33,13 @@ SIZE=$(cat "$DIR"/*.gz | wc -c | tr -d ' ')
 export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive.file RCLONE_CONFIG_GDRIVE_TOKEN="$RCLONE_DRIVE_TOKEN"
 rclone copy "$DIR" "gdrive:Poznan backup/$STAMP"
 rclone lsl "gdrive:Poznan backup/$STAMP"
-rclone delete "gdrive:Poznan backup" --min-age "${KEEP_DAYS}d"
-rclone rmdirs "gdrive:Poznan backup" --leave-root
+# Kopija fajlova („Fajlovi“, „Fajlovi obrisani“) ima svoje čišćenje u backup-files.sh
+rclone delete "gdrive:Poznan backup" --min-age "${KEEP_DAYS}d" --exclude "/Fajlovi/**" --exclude "/Fajlovi obrisani/**"
+rclone rmdirs "gdrive:Poznan backup" --leave-root --exclude "/Fajlovi/**" --exclude "/Fajlovi obrisani/**"
 
 # Zapis u tabelu backups (ide i u logove preko audit triggera)
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -c \
   "insert into public.backups (size, storage_path) values ($SIZE, 'Google Drive/Poznan backup/$STAMP')"
 echo "Backup $STAMP: $SIZE bajtova"
+
+bash "$(dirname "$0")/backup-files.sh" "$STAMP"

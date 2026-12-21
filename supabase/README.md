@@ -63,6 +63,13 @@ Svake noći GitHub Actions (`.github/workflows/backup.yml`) pravi dump baze i š
 Jedan backup je folder `GGGG-MM-DD_HHMM` sa fajlovima `roles.sql.gz`, `schema.sql.gz`, `data.sql.gz` (kompletna baza) i `public-data.sql.gz` (podaci aplikacije).
 Čuva se poslednjih 30 dana. Ako backup ne uspe, GitHub šalje email.
 
+**Fajlovi** (slike, dokumenti, kolekcije iz Storage-a, `supabase/scripts/backup-files.sh`): posle baze, isti posao održava kopiju bucketa u **Poznan backup/Fajlovi** (`photos`, `documents`). Šalju se samo novi i izmenjeni fajlovi. Fajl obrisan u aplikaciji prelazi u **Fajlovi obrisani/<datum>** i čuva se 30 dana. Vraćanje (`restore.yml`) posle baze vraća u Storage fajlove koji nedostaju.
+Treba dva secreta u GitHub-u, S3 ključ iz Supabase-a (Dashboard → Storage → S3 Configuration → New access key):
+```bash
+gh secret set SUPABASE_S3_KEY_ID
+gh secret set SUPABASE_S3_SECRET
+```
+
 **Jednokratno podešavanje** (tajne `RCLONE_DRIVE_TOKEN` i `SUPABASE_DB_URL` u repou; lozinka se nigde ne ispisuje):
 ```bash
 supabase/scripts/backup-setup.sh
