@@ -278,6 +278,7 @@ Zahtev vlasnika od 21. nov 2026. Podešavanja → **Dokumentacija**: lista dokum
 - **Podsetnik za istek**: pri unosu (i izmeni) dokumenta sa datumom isteka uključeno je „Napravi zadatak za istek“. Aplikacija odmah pravi **zadatak** „Ističe dokument: <naziv>“ sa rokom na dan isteka i biraš ko je zadužen (Nenad, Jovan, Obojica). Podrazumevani podsetnik je **mesec dana pre isteka u 08:00** (ako je taj dan već prošao, ostaje podsetnik na dan roka), a mogu se dodati i drugi podsetnici (datum i vreme). Zadatak se vidi u Zadacima i ima link na dokument; promena datuma isteka menja rok zadatka. Brisanje dokumenta briše i njegov nezavršen zadatak.
 - Fajlovi su privatni (samo vlasnici), link za pregled važi sat vremena. Dodavanje, izmena i brisanje idu u logove.
 - Istorija i Logovi pokazuju srpske nazive polja, nikad nazive kolona iz baze; dodavanje i uklanjanje fajla se vide po nazivu fajla.
+- (zahtev 21. dec 2026.) Svaka izmena u Istoriji i Logovima pokazuje i staru i novu vrednost polja, npr. „Status: U procesu → Čeka uplatu“. Klijent, kategorija, račun i posao se pišu imenom (obrisani kao „obrisano“), datumi i iznosi u formatu aplikacije, dug tekst skraćen.
 - Baza: tabele `documents` i `document_files` (fajlovi), bucket `documents`, `tasks.document_id`; komentari i obaveštenja i na dokumentu (`document`).
 
 ## 19. Kolekcije
